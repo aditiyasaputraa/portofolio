@@ -1,0 +1,849 @@
+(function () {
+  "use strict";
+
+  document.documentElement.classList.add("js-enhanced");
+
+  const PROJECTS = [
+    {
+      id: "jakspv",
+      title: "JaksPV (Jakarta Solar PV Monitoring System)",
+      category: "magang",
+      categoryLabel: "Magang Instansi",
+      year: "2026",
+      featured: true,
+      role: "Merancang desain antarmuka (UI) dari awal dan mengembangkan aplikasi secara mandiri saat magang di Divisi Energi Sudinakertransgi Kota Adm. Jakarta Utara.",
+      summary:
+        "Dashboard web terpadu (Single Pane of Glass) untuk memantau kinerja seluruh Pembangkit Listrik Tenaga Surya (PLTS) yang terpasang di gedung sekolah, kantor pemerintahan, fasilitas kesehatan, dan fasilitas publik di Provinsi DKI Jakarta.",
+      features: [
+        "Tampilan monitoring terpadu lintas lokasi fasilitas publik DKI Jakarta dalam satu dashboard.",
+        "Desain antarmuka (UI) dirancang dari awal agar data pemantauan PLTS mudah dibaca petugas operasional.",
+        "Pengembangan fitur pemantauan performa PLTS untuk kebutuhan evaluasi Divisi Energi."
+      ],
+      tags: ["PHP", "Laravel", "MySQL", "JavaScript", "HTML/CSS", "UI Design"],
+      repoUrl: "",
+      repoNote: "Aplikasi internal instansi (kode sumber tidak publik)"
+    },
+    {
+      id: "efisiensi-energi",
+      title: "Sistem Monitoring Efisiensi Energi Provinsi",
+      category: "magang",
+      categoryLabel: "Magang Instansi",
+      year: "2026",
+      featured: false,
+      role: "Mengembangkan fitur aplikasi secara mandiri di Divisi Energi Sudinakertransgi Kota Adm. Jakarta Utara.",
+      summary:
+        "Aplikasi web terpusat dan real-time untuk memantau, mencatat, memverifikasi, dan mengaudit penggunaan energi pada bangunan gedung milik Pemerintah Provinsi DKI Jakarta.",
+      features: [
+        "Pencatatan dan pemantauan penggunaan energi bangunan gedung Pemprov DKI Jakarta secara terpusat.",
+        "Alur verifikasi dan audit data energi untuk membantu ketepatan pelaporan instansi.",
+        "Struktur basis data terintegrasi untuk penyimpanan histori konsumsi energi."
+      ],
+      tags: ["PHP", "Laravel", "MySQL", "JavaScript", "HTML/CSS"],
+      repoUrl: "",
+      repoNote: "Aplikasi internal instansi (kode sumber tidak publik)"
+    },
+    {
+      id: "absensi-pjlp",
+      title: "Aplikasi Absensi dan Pelaporan Kinerja PJLP",
+      category: "magang",
+      categoryLabel: "Magang Instansi",
+      year: "2026",
+      featured: false,
+      role: "Dikembangkan bersama rekan tim magang untuk kebutuhan operasional Sudinakertransgi Kota Administrasi Jakarta Utara.",
+      summary:
+        "Aplikasi web berbasis Progressive Web App (PWA) untuk pencatatan kehadiran dan pelaporan kegiatan lapangan pegawai PJLP Suku Dinas Tenaga Kerja, Transmigrasi, dan Energi Kota Administrasi Jakarta Utara.",
+      features: [
+        "Berbasis Progressive Web App (PWA) agar nyaman diakses langsung melalui perangkat seluler di lapangan.",
+        "Pencatatan absensi harian pegawai PJLP yang terhubung ke sistem pelaporan.",
+        "Formulir pelaporan aktivitas lapangan untuk mempermudah rekapitulasi kinerja."
+      ],
+      tags: ["PWA", "PHP", "Laravel", "MySQL", "JavaScript", "HTML/CSS"],
+      repoUrl: "",
+      repoNote: "Aplikasi internal instansi (kode sumber tidak publik)"
+    },
+    {
+      id: "e-absensi-sekolah",
+      title: "E-Absensi Sekolah",
+      category: "pribadi",
+      categoryLabel: "Proyek Pribadi",
+      year: "2026",
+      featured: false,
+      role: "Proyek pribadi, dikerjakan secara mandiri dari perancangan basis data hingga antarmuka web.",
+      summary:
+        "Sistem informasi absensi siswa berbasis web untuk mengelola kehadiran harian, rekapitulasi bulanan, dashboard statistik, grafik kehadiran, dan ekspor laporan PDF.",
+      features: [
+        "Pengelolaan data absensi harian siswa dan rekapitulasi bulanan secara otomatis.",
+        "Dashboard statistik dengan grafik visualisasi tingkat kehadiran.",
+        "Ekspor laporan kehadiran ke format PDF yang siap dicetak atau diarsipkan."
+      ],
+      tags: ["Laravel", "PHP", "MySQL", "Bootstrap", "HTML/CSS", "PDF Export"],
+      repoUrl: "https://github.com/aditiyasaputraa/e-absensi-sekolah-laravel",
+      repoNote: ""
+    },
+    {
+      id: "inventory-management",
+      title: "Inventory Management System",
+      category: "pribadi",
+      categoryLabel: "Proyek Pribadi",
+      year: "2026",
+      featured: false,
+      role: "Proyek pribadi, dikerjakan secara mandiri mencakup fitur manajemen stok, QR Code, dan pelaporan.",
+      summary:
+        "Sistem inventaris barang berbasis web untuk mengelola data barang, supplier, transaksi inventaris, monitoring stok, QR Code, serta pelaporan dalam format PDF dan Excel.",
+      features: [
+        "Manajemen data barang, daftar supplier, pencatatan transaksi masuk/keluar, dan pemantauan stok.",
+        "Integrasi QR Code untuk identifikasi dan pelacakan barang lebih cepat.",
+        "Ekspor laporan inventaris otomatis ke format PDF dan Microsoft Excel."
+      ],
+      tags: ["Laravel", "PHP", "MySQL", "Tailwind CSS", "HTML/CSS", "QR Code", "PDF/Excel"],
+      repoUrl: "https://github.com/aditiyasaputraa/inventory-management-system-laravel",
+      repoNote: ""
+    }
+  ];
+
+  const prefersReducedMotion =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hasFinePointer =
+    window.matchMedia && window.matchMedia("(pointer: fine)").matches;
+
+  // State
+  let activeFilter = "semua";
+  let searchQuery = "";
+  let lastFocusedTrigger = null;
+
+  // DOM Elements
+  const htmlEl = document.documentElement;
+  const themeToggleBtn = document.getElementById("themeToggle");
+  const themeToggleLabel = document.getElementById("themeToggleLabel");
+  const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+  const mobileNav = document.getElementById("mobileNav");
+  const scrollProgress = document.getElementById("scrollProgress");
+  const heroCanvas = document.getElementById("heroCanvas");
+  const filterButtons = document.querySelectorAll(".filter-btn");
+  const searchInput = document.getElementById("projectSearch");
+  const projectsContainer = document.getElementById("projectsContainer");
+  const projectsEmpty = document.getElementById("projectsEmpty");
+  const projectStatus = document.getElementById("projectStatus");
+  const resetFilterBtn = document.getElementById("resetFilterBtn");
+  const skillFilterButtons = document.querySelectorAll("[data-skill-filter]");
+  const desktopNavLinks = document.querySelectorAll("[data-nav-section]");
+
+  // Modal Elements
+  const modalBackdrop = document.getElementById("projectModal");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalMeta = document.getElementById("modalMeta");
+  const modalSummary = document.getElementById("modalSummary");
+  const modalRole = document.getElementById("modalRole");
+  const modalFeatures = document.getElementById("modalFeatures");
+  const modalTags = document.getElementById("modalTags");
+  const modalFooter = document.getElementById("modalFooter");
+  const modalCloseBtn = document.getElementById("modalCloseBtn");
+
+  // Contact & Profile Media Elements
+  const profilePhoto = document.getElementById("profilePhoto");
+  const profilePhotoPlaceholder = document.getElementById("profilePhotoPlaceholder");
+  const contactLinksList = document.getElementById("contactLinksList");
+  const contactConfigNote = document.getElementById("contactConfigNote");
+  const contactLocationText = document.getElementById("contactLocationText");
+  const contactForm = document.getElementById("contactForm");
+  const submitMessageBtn = document.getElementById("submitMessageBtn");
+  const formStatus = document.getElementById("formStatus");
+
+  /* ========================================================================
+     1. Theme Toggle (Dark / Light)
+     ======================================================================== */
+  function syncThemeUI() {
+    const isLight = htmlEl.getAttribute("data-theme") === "light";
+    themeToggleBtn.setAttribute("aria-pressed", String(isLight));
+    themeToggleLabel.textContent = isLight ? "Mode Gelap" : "Mode Terang";
+  }
+
+  themeToggleBtn.addEventListener("click", function () {
+    const current = htmlEl.getAttribute("data-theme") === "light" ? "light" : "dark";
+    const next = current === "light" ? "dark" : "light";
+    htmlEl.setAttribute("data-theme", next);
+    try {
+      localStorage.setItem("portfolio-theme", next);
+    } catch (e) {}
+    syncThemeUI();
+  });
+
+  syncThemeUI();
+
+  /* ========================================================================
+     2. Interactive Hero Telemetry Node Canvas
+     ======================================================================== */
+  function initHeroCanvas() {
+    if (!heroCanvas || !heroCanvas.getContext) return;
+    const ctx = heroCanvas.getContext("2d");
+    const heroSection = heroCanvas.parentElement;
+    let width = 0;
+    let height = 0;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let nodes = [];
+    const pointer = { x: -9999, y: -9999, active: false };
+
+    function resize() {
+      const rect = heroSection.getBoundingClientRect();
+      width = Math.max(320, Math.floor(rect.width));
+      height = Math.max(360, Math.floor(rect.height));
+      heroCanvas.width = Math.floor(width * dpr);
+      heroCanvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const targetCount = Math.min(48, Math.max(18, Math.floor((width * height) / 18000)));
+      nodes = [];
+      for (let i = 0; i < targetCount; i++) {
+        nodes.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: (Math.random() - 0.5) * 0.35,
+          r: Math.random() * 1.4 + 1.2
+        });
+      }
+    }
+
+    function drawFrame() {
+      const isLight = htmlEl.getAttribute("data-theme") === "light";
+      const nodeRgb = isLight ? "0, 102, 99" : "45, 212, 191";
+      const lineRgb = isLight ? "62, 80, 99" : "164, 180, 198";
+
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        if (!prefersReducedMotion) {
+          n.x += n.vx;
+          n.y += n.vy;
+
+          if (n.x < 0 || n.x > width) n.vx *= -1;
+          if (n.y < 0 || n.y > height) n.vy *= -1;
+
+          if (pointer.active) {
+            const dx = pointer.x - n.x;
+            const dy = pointer.y - n.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist > 10 && dist < 170) {
+              n.x += (dx / dist) * 0.42;
+              n.y += (dy / dist) * 0.42;
+            }
+          }
+        }
+
+        // Connect neighboring telemetry nodes
+        for (let j = i + 1; j < nodes.length; j++) {
+          const other = nodes[j];
+          const d = Math.hypot(n.x - other.x, n.y - other.y);
+          if (d < 135) {
+            const alpha = (1 - d / 135) * (isLight ? 0.2 : 0.24);
+            ctx.strokeStyle = "rgba(" + lineRgb + ", " + alpha.toFixed(3) + ")";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(other.x, other.y);
+            ctx.stroke();
+          }
+        }
+
+        // Connect cursor beam to nearby nodes
+        if (pointer.active) {
+          const dp = Math.hypot(n.x - pointer.x, n.y - pointer.y);
+          if (dp < 170) {
+            const alpha = (1 - dp / 170) * (isLight ? 0.42 : 0.55);
+            ctx.strokeStyle = "rgba(" + nodeRgb + ", " + alpha.toFixed(3) + ")";
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(pointer.x, pointer.y);
+            ctx.stroke();
+          }
+        }
+
+        ctx.fillStyle = "rgba(" + nodeRgb + ", " + (isLight ? "0.5" : "0.68") + ")";
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (!prefersReducedMotion) {
+        window.requestAnimationFrame(drawFrame);
+      }
+    }
+
+    heroSection.addEventListener("pointermove", function (e) {
+      const rect = heroSection.getBoundingClientRect();
+      pointer.x = e.clientX - rect.left;
+      pointer.y = e.clientY - rect.top;
+      pointer.active = true;
+    });
+
+    heroSection.addEventListener("pointerleave", function () {
+      pointer.active = false;
+    });
+
+    window.addEventListener("resize", resize);
+    resize();
+    drawFrame();
+  }
+
+  /* ========================================================================
+     3. Interactive 3D Tilt & Cursor Sheen + Magnetic Primary CTA
+     ======================================================================== */
+  function attachInteractiveSurface(el) {
+    if (!el || prefersReducedMotion || !hasFinePointer) return;
+
+    el.addEventListener("pointermove", function (e) {
+      const rect = el.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const px = (x / rect.width) * 100;
+      const py = (y / rect.height) * 100;
+      const rotY = ((x / rect.width) - 0.5) * 6.5;
+      const rotX = ((y / rect.height) - 0.5) * -6.5;
+
+      el.style.setProperty("--mx", px.toFixed(1) + "%");
+      el.style.setProperty("--my", py.toFixed(1) + "%");
+      el.style.setProperty("--rx", rotX.toFixed(2) + "deg");
+      el.style.setProperty("--ry", rotY.toFixed(2) + "deg");
+      el.classList.add("is-hovered");
+    });
+
+    el.addEventListener("pointerleave", function () {
+      el.style.setProperty("--rx", "0deg");
+      el.style.setProperty("--ry", "0deg");
+      el.classList.remove("is-hovered");
+    });
+  }
+
+  function initMagneticButtons() {
+    if (prefersReducedMotion || !hasFinePointer) return;
+    document.querySelectorAll("[data-magnetic]").forEach(function (btn) {
+      btn.addEventListener("pointermove", function (e) {
+        const rect = btn.getBoundingClientRect();
+        const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.16;
+        const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.16;
+        const clampedX = Math.max(-5, Math.min(5, dx));
+        const clampedY = Math.max(-5, Math.min(5, dy));
+        btn.style.transform = "translate(" + clampedX.toFixed(1) + "px, " + clampedY.toFixed(1) + "px)";
+      });
+      btn.addEventListener("pointerleave", function () {
+        btn.style.transform = "";
+      });
+    });
+  }
+
+  /* ========================================================================
+     4. Scroll Progress Bar & Active Section Highlight
+     ======================================================================== */
+  function updateScrollTelemetry() {
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+    if (scrollProgress) {
+      scrollProgress.style.transform = "scaleX(" + progress.toFixed(4) + ")";
+    }
+
+    const sectionIds = ["tentang", "karya", "pengalaman", "keahlian", "kontak"];
+    let currentId = "";
+    const offset = window.scrollY + 180;
+    sectionIds.forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el && el.offsetTop <= offset) {
+        currentId = id;
+      }
+    });
+
+    desktopNavLinks.forEach(function (link) {
+      const match = link.getAttribute("data-nav-section") === currentId;
+      link.classList.toggle("is-current", match);
+      if (match) {
+        link.setAttribute("aria-current", "true");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+  }
+
+  window.addEventListener("scroll", updateScrollTelemetry, { passive: true });
+  window.addEventListener("resize", updateScrollTelemetry, { passive: true });
+
+  /* ========================================================================
+     5. Mobile Navigation Drawer
+     ======================================================================== */
+  function setMobileMenuOpen(open) {
+    mobileMenuBtn.setAttribute("aria-expanded", String(open));
+    mobileMenuBtn.textContent = open ? "Tutup" : "Menu";
+    mobileNav.hidden = !open;
+  }
+
+  mobileMenuBtn.addEventListener("click", function () {
+    const isOpen = mobileMenuBtn.getAttribute("aria-expanded") === "true";
+    setMobileMenuOpen(!isOpen);
+  });
+
+  mobileNav.querySelectorAll("a").forEach(function (link) {
+    link.addEventListener("click", function () {
+      setMobileMenuOpen(false);
+    });
+  });
+
+  /* ========================================================================
+     6. Projects Rendering, Filter, Search & Skill Jump
+     ======================================================================== */
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function getFilteredProjects() {
+    const q = searchQuery.trim().toLowerCase();
+    return PROJECTS.filter(function (project) {
+      const matchesCat = activeFilter === "semua" || project.category === activeFilter;
+      if (!matchesCat) return false;
+      if (!q) return true;
+      const haystack = [
+        project.title,
+        project.summary,
+        project.role,
+        project.categoryLabel,
+        project.tags.join(" ")
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.indexOf(q) !== -1;
+    });
+  }
+
+  function renderProjects() {
+    const list = getFilteredProjects();
+    projectsContainer.innerHTML = "";
+
+    if (list.length === 0) {
+      projectsEmpty.hidden = false;
+      projectStatus.textContent = "STATUS // Menampilkan 0 dari " + PROJECTS.length + " proyek.";
+      return;
+    }
+
+    projectsEmpty.hidden = true;
+    projectStatus.textContent = "STATUS // Menampilkan " + list.length + " dari " + PROJECTS.length + " proyek.";
+
+    list.forEach(function (project, idx) {
+      const isFeatured = project.featured && activeFilter === "semua" && searchQuery.trim() === "";
+      const card = document.createElement("article");
+      card.className =
+        "project-card interactive-surface card-enter" +
+        (isFeatured ? " is-featured hud-frame" : "");
+      card.style.setProperty("--stagger-index", String(idx));
+
+      const tagsHtml = project.tags
+        .map(function (t) {
+          return "<li>" + escapeHtml(t) + "</li>";
+        })
+        .join("");
+
+      const repoHtml = project.repoUrl
+        ? '<a class="project-link-btn" href="' +
+          escapeHtml(project.repoUrl) +
+          '" target="_blank" rel="noopener noreferrer">Kode GitHub</a>'
+        : '<span class="repo-note">' + escapeHtml(project.repoNote) + "</span>";
+
+      if (isFeatured) {
+        const highlightsHtml = project.features
+          .map(function (item) {
+            return "<li>" + escapeHtml(item) + "</li>";
+          })
+          .join("");
+
+        card.innerHTML =
+          '<span class="hud-corner hud-tl" aria-hidden="true"></span>' +
+          '<span class="hud-corner hud-tr" aria-hidden="true"></span>' +
+          '<span class="hud-corner hud-bl" aria-hidden="true"></span>' +
+          '<span class="hud-corner hud-br" aria-hidden="true"></span>' +
+          '<div class="featured-main">' +
+          '<div class="project-meta-row">' +
+          '<span class="project-category">UTAMA // ' + escapeHtml(project.categoryLabel) + "</span>" +
+          '<span class="project-year">' + escapeHtml(project.year) + "</span>" +
+          "</div>" +
+          '<h3 class="project-title">' + escapeHtml(project.title) + "</h3>" +
+          '<p class="project-desc">' + escapeHtml(project.summary) + "</p>" +
+          '<p class="project-role-note">' + escapeHtml(project.role) + "</p>" +
+          "</div>" +
+          '<div class="featured-side">' +
+          '<ul class="featured-highlights">' + highlightsHtml + "</ul>" +
+          '<ul class="tag-list" aria-label="Teknologi proyek" style="margin-top: 1rem;">' + tagsHtml + "</ul>" +
+          '<div class="project-actions" style="margin-top: 0.75rem;">' +
+          '<button type="button" class="project-link-btn" data-open-modal="' + escapeHtml(project.id) + '">Lihat Detail</button>' +
+          repoHtml +
+          "</div>" +
+          "</div>";
+      } else {
+        card.innerHTML =
+          '<div class="project-top">' +
+          '<div class="project-meta-row">' +
+          '<span class="project-category">' + escapeHtml(project.categoryLabel) + "</span>" +
+          '<span class="project-year">' + escapeHtml(project.year) + "</span>" +
+          "</div>" +
+          '<h3 class="project-title">' + escapeHtml(project.title) + "</h3>" +
+          '<p class="project-desc">' + escapeHtml(project.summary) + "</p>" +
+          "</div>" +
+          '<div class="project-bottom">' +
+          '<ul class="tag-list" aria-label="Teknologi proyek">' + tagsHtml + "</ul>" +
+          '<div class="project-actions">' +
+          '<button type="button" class="project-link-btn" data-open-modal="' + escapeHtml(project.id) + '">Lihat Detail</button>' +
+          repoHtml +
+          "</div>" +
+          "</div>";
+      }
+
+      attachInteractiveSurface(card);
+      projectsContainer.appendChild(card);
+    });
+  }
+
+  filterButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      activeFilter = btn.getAttribute("data-filter") || "semua";
+      filterButtons.forEach(function (b) {
+        const active = b === btn;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+      renderProjects();
+    });
+  });
+
+  searchInput.addEventListener("input", function () {
+    searchQuery = searchInput.value;
+    renderProjects();
+  });
+
+  resetFilterBtn.addEventListener("click", function () {
+    activeFilter = "semua";
+    searchQuery = "";
+    searchInput.value = "";
+    filterButtons.forEach(function (b) {
+      const active = b.getAttribute("data-filter") === "semua";
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-pressed", String(active));
+    });
+    renderProjects();
+    searchInput.focus();
+  });
+
+  // Interactive Skill Chips -> filter projects & scroll smoothly to #karya
+  skillFilterButtons.forEach(function (chipBtn) {
+    chipBtn.addEventListener("click", function () {
+      const tech = chipBtn.getAttribute("data-skill-filter") || "";
+      activeFilter = "semua";
+      searchQuery = tech;
+      searchInput.value = tech;
+      filterButtons.forEach(function (b) {
+        const active = b.getAttribute("data-filter") === "semua";
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+      renderProjects();
+      const karyaSection = document.getElementById("karya");
+      if (karyaSection) {
+        karyaSection.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" });
+      }
+    });
+  });
+
+  /* ========================================================================
+     7. Accessible Project Detail Modal
+     ======================================================================== */
+  function openProjectModal(projectId, triggerEl) {
+    const project = PROJECTS.find(function (p) {
+      return p.id === projectId;
+    });
+    if (!project) return;
+
+    lastFocusedTrigger = triggerEl || document.activeElement;
+    modalMeta.textContent = project.categoryLabel + " // " + project.year;
+    modalTitle.textContent = project.title;
+    modalSummary.textContent = project.summary;
+    modalRole.textContent = project.role;
+
+    modalFeatures.innerHTML = project.features
+      .map(function (f) {
+        return "<li>" + escapeHtml(f) + "</li>";
+      })
+      .join("");
+
+    modalTags.innerHTML = project.tags
+      .map(function (t) {
+        return "<li>" + escapeHtml(t) + "</li>";
+      })
+      .join("");
+
+    if (project.repoUrl) {
+      modalFooter.innerHTML =
+        '<a class="btn btn-primary" href="' +
+        escapeHtml(project.repoUrl) +
+        '" target="_blank" rel="noopener noreferrer">Buka Repositori GitHub</a>';
+    } else {
+      modalFooter.innerHTML =
+        '<span class="repo-note">' + escapeHtml(project.repoNote) + "</span>";
+    }
+
+    modalBackdrop.hidden = false;
+    document.body.style.overflow = "hidden";
+    modalCloseBtn.focus();
+  }
+
+  function closeProjectModal() {
+    if (modalBackdrop.hidden) return;
+    modalBackdrop.hidden = true;
+    document.body.style.overflow = "";
+    if (lastFocusedTrigger && typeof lastFocusedTrigger.focus === "function") {
+      lastFocusedTrigger.focus();
+    }
+  }
+
+  projectsContainer.addEventListener("click", function (event) {
+    const btn = event.target.closest("[data-open-modal]");
+    if (!btn) return;
+    openProjectModal(btn.getAttribute("data-open-modal"), btn);
+  });
+
+  modalCloseBtn.addEventListener("click", closeProjectModal);
+
+  modalBackdrop.addEventListener("click", function (event) {
+    if (event.target === modalBackdrop) {
+      closeProjectModal();
+    }
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+      if (!modalBackdrop.hidden) {
+        closeProjectModal();
+      } else if (mobileMenuBtn.getAttribute("aria-expanded") === "true") {
+        setMobileMenuOpen(false);
+        mobileMenuBtn.focus();
+      }
+    }
+  });
+
+  /* ========================================================================
+     8. Contact Config & Interactive Message Composer Form
+     ======================================================================== */
+  const cfg = window.PORTFOLIO_CONFIG || {};
+
+  function renderContactConfig() {
+    if (profilePhoto && profilePhotoPlaceholder) {
+      const photoPath = (cfg.photo || "assets/profile.jpg").trim();
+      const showImage = function () {
+        profilePhoto.hidden = false;
+        profilePhotoPlaceholder.hidden = true;
+      };
+      const showPlaceholder = function () {
+        profilePhoto.hidden = true;
+        profilePhotoPlaceholder.hidden = false;
+      };
+
+      profilePhoto.addEventListener("load", showImage);
+      profilePhoto.addEventListener("error", showPlaceholder);
+
+      if (photoPath) {
+        profilePhoto.src = photoPath;
+        if (profilePhoto.complete && profilePhoto.naturalWidth > 0) {
+          showImage();
+        }
+      } else {
+        showPlaceholder();
+      }
+    }
+
+    if (cfg.location && contactLocationText) {
+      contactLocationText.textContent = cfg.location;
+    }
+
+    let addedCustomContact = false;
+
+    if (cfg.email && cfg.email.trim()) {
+      const li = document.createElement("li");
+      li.innerHTML =
+        '<span class="contact-label">Email</span>' +
+        '<a href="mailto:' + escapeHtml(cfg.email.trim()) + '">' + escapeHtml(cfg.email.trim()) + "</a>";
+      contactLinksList.appendChild(li);
+      addedCustomContact = true;
+      submitMessageBtn.textContent = "Buka Email dan Salin Pesan";
+    }
+
+    if (cfg.linkedin && cfg.linkedin.trim()) {
+      const li = document.createElement("li");
+      const cleanLabel = cfg.linkedin.trim().replace(/^https?:\/\//, "");
+      li.innerHTML =
+        '<span class="contact-label">LinkedIn</span>' +
+        '<a href="' + escapeHtml(cfg.linkedin.trim()) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(cleanLabel) + "</a>";
+      contactLinksList.appendChild(li);
+      addedCustomContact = true;
+    }
+
+    if (cfg.whatsapp && cfg.whatsapp.trim()) {
+      const digits = cfg.whatsapp.replace(/[^\d]/g, "");
+      const li = document.createElement("li");
+      li.innerHTML =
+        '<span class="contact-label">WhatsApp</span>' +
+        '<a href="https://wa.me/' + escapeHtml(digits) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(cfg.whatsapp.trim()) + "</a>";
+      contactLinksList.appendChild(li);
+      addedCustomContact = true;
+    }
+
+    if (addedCustomContact && contactConfigNote) {
+      contactConfigNote.hidden = true;
+    }
+  }
+
+  function setFieldError(inputId, errorId, message) {
+    const input = document.getElementById(inputId);
+    const errorEl = document.getElementById(errorId);
+    if (!input || !errorEl) return;
+    if (message) {
+      input.setAttribute("aria-invalid", "true");
+      input.setAttribute("aria-describedby", errorId);
+      errorEl.textContent = message;
+      errorEl.hidden = false;
+    } else {
+      input.removeAttribute("aria-invalid");
+      input.removeAttribute("aria-describedby");
+      errorEl.textContent = "";
+      errorEl.hidden = true;
+    }
+  }
+
+  contactForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const nameVal = document.getElementById("senderName").value.trim();
+    const contactVal = document.getElementById("senderContact").value.trim();
+    const messageVal = document.getElementById("senderMessage").value.trim();
+
+    let firstInvalid = null;
+
+    if (nameVal.length < 2) {
+      setFieldError("senderName", "senderNameError", "Masukkan nama Anda minimal 2 karakter.");
+      firstInvalid = firstInvalid || document.getElementById("senderName");
+    } else {
+      setFieldError("senderName", "senderNameError", "");
+    }
+
+    if (contactVal.length < 4) {
+      setFieldError("senderContact", "senderContactError", "Masukkan alamat email atau kontak balasan yang dapat dihubungi.");
+      firstInvalid = firstInvalid || document.getElementById("senderContact");
+    } else {
+      setFieldError("senderContact", "senderContactError", "");
+    }
+
+    if (messageVal.length < 10) {
+      setFieldError("senderMessage", "senderMessageError", "Tuliskan pesan minimal 10 karakter agar konteksnya jelas.");
+      firstInvalid = firstInvalid || document.getElementById("senderMessage");
+    } else {
+      setFieldError("senderMessage", "senderMessageError", "");
+    }
+
+    if (firstInvalid) {
+      formStatus.className = "form-status is-error";
+      formStatus.textContent = "Periksa kembali kolom yang masih kosong atau belum lengkap di atas.";
+      formStatus.hidden = false;
+      firstInvalid.focus();
+      return;
+    }
+
+    const formattedMessage =
+      "Halo Aditiya,\n\n" +
+      "Nama: " + nameVal + "\n" +
+      "Kontak: " + contactVal + "\n\n" +
+      messageVal;
+
+    submitMessageBtn.disabled = true;
+    const originalBtnText = submitMessageBtn.textContent;
+    submitMessageBtn.textContent = "Menyiapkan pesan...";
+    formStatus.className = "form-status";
+    formStatus.textContent = "Sedang menyiapkan draf pesan Anda...";
+    formStatus.hidden = false;
+
+    const finishSuccess = function (copied) {
+      submitMessageBtn.disabled = false;
+      submitMessageBtn.textContent = originalBtnText;
+      formStatus.className = "form-status is-success";
+
+      if (cfg.email && cfg.email.trim()) {
+        const subject = encodeURIComponent("Kontak Portofolio dari " + nameVal);
+        const body = encodeURIComponent(formattedMessage);
+        window.location.href = "mailto:" + cfg.email.trim() + "?subject=" + subject + "&body=" + body;
+        formStatus.textContent = copied
+          ? "Pesan berhasil disalin ke clipboard dan aplikasi email Anda sedang dibuka."
+          : "Aplikasi email Anda sedang dibuka dengan draf pesan tersebut.";
+      } else if (copied) {
+        formStatus.textContent =
+          "Draf pesan berhasil disalin ke clipboard. Anda dapat langsung menempelkannya saat menghubungi Aditiya melalui GitHub atau email.";
+      } else {
+        formStatus.className = "form-status is-error";
+        formStatus.textContent =
+          "Browser membatasi akses clipboard otomatis. Salin manual isi pesan dari kolom di atas untuk dikirim.";
+      }
+    };
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      navigator.clipboard
+        .writeText(formattedMessage)
+        .then(function () {
+          finishSuccess(true);
+        })
+        .catch(function () {
+          finishSuccess(false);
+        });
+    } else {
+      finishSuccess(false);
+    }
+  });
+
+  contactForm.addEventListener("reset", function () {
+    setFieldError("senderName", "senderNameError", "");
+    setFieldError("senderContact", "senderContactError", "");
+    setFieldError("senderMessage", "senderMessageError", "");
+    formStatus.hidden = true;
+    formStatus.textContent = "";
+  });
+
+  /* ========================================================================
+     9. Staggered Section Reveal (MOTION 3)
+     ======================================================================== */
+  const revealSections = document.querySelectorAll(".reveal");
+
+  if (prefersReducedMotion || !("IntersectionObserver" in window)) {
+    revealSections.forEach(function (sec) {
+      sec.classList.add("is-visible");
+    });
+  } else {
+    const observer = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08 }
+    );
+    revealSections.forEach(function (sec) {
+      observer.observe(sec);
+    });
+  }
+
+  // Initialize everything
+  document.querySelectorAll(".interactive-surface").forEach(attachInteractiveSurface);
+  initHeroCanvas();
+  initMagneticButtons();
+  updateScrollTelemetry();
+  renderContactConfig();
+  renderProjects();
+})();

@@ -1,0 +1,6 @@
+# Backup foto asli sebelum hapus background (disimpan lokal saja)
+assets/foto diri sendiri.jpeg
+
+# OS files
+.DS_Store
+Thumbs.db
