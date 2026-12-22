@@ -763,6 +763,36 @@ code {
   border-color: var(--border-interactive-surface);
 }
 
+.project-thumb-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 0.75rem;
+  border: 1px solid var(--border-hairline);
+  border-radius: 3px;
+  background-color: var(--surface-subtle);
+  overflow: hidden;
+  cursor: pointer;
+  aspect-ratio: 16 / 9;
+}
+
+.project-thumb-btn:hover {
+  border-color: var(--accent);
+}
+
+.project-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+  transition: transform 0.25s ease;
+}
+
+.project-thumb-btn:hover .project-thumb-img {
+  transform: scale(1.02);
+}
+
 .project-meta-row {
   display: flex;
   flex-wrap: wrap;
@@ -1313,6 +1343,24 @@ code {
   display: flex;
   flex-direction: column;
   gap: 1.1rem;
+}
+
+.modal-media {
+  margin: 0;
+  border: 1px solid var(--border-hairline);
+  border-radius: 4px;
+  overflow: hidden;
+  background-color: var(--surface-subtle);
+}
+
+.modal-media[hidden] {
+  display: none;
+}
+
+.modal-preview-img {
+  width: 100%;
+  height: auto;
+  display: block;
 }
 
 .modal-summary {

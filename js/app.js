@@ -11,6 +11,8 @@
       categoryLabel: "Magang Instansi",
       year: "2026",
       featured: true,
+      image: "assets/project-jakspv.jpg",
+      imageAlt: "Tampilan dashboard JaksPV Monitoring PLTS dengan grafik daya dan peta satelit",
       role: "Merancang desain antarmuka (UI) dari awal dan mengembangkan aplikasi secara mandiri saat magang di Divisi Energi Sudinakertransgi Kota Adm. Jakarta Utara.",
       summary:
         "Dashboard web terpadu (Single Pane of Glass) untuk memantau kinerja seluruh PLTS pada gedung sekolah, kantor pemerintahan, fasilitas kesehatan, dan fasilitas publik di Provinsi DKI Jakarta.",
@@ -83,6 +85,8 @@
       categoryLabel: "Magang Instansi",
       year: "2026",
       featured: false,
+      image: "assets/project-efisiensi-energi.jpg",
+      imageAlt: "Tampilan dashboard Sistem Monitoring Audit Energi Bangunan Gedung Pemprov DKI Jakarta",
       role: "Mengembangkan fitur aplikasi secara mandiri di Divisi Energi Sudinakertransgi Kota Adm. Jakarta Utara.",
       summary:
         "Aplikasi web terpusat dan real-time untuk memantau, mencatat, memverifikasi, dan mengaudit penggunaan energi pada bangunan gedung milik Pemerintah Provinsi DKI Jakarta.",
@@ -155,6 +159,8 @@
       categoryLabel: "Magang Instansi",
       year: "2026",
       featured: false,
+      image: "assets/project-absensi-pjlp.jpg",
+      imageAlt: "Tampilan Beranda Admin Aplikasi Absensi dan Pelaporan Kinerja PJLP Energi DTKTE Apps",
       role: "Dikembangkan bersama rekan tim magang untuk kebutuhan operasional Sudinakertransgi Kota Administrasi Jakarta Utara.",
       summary:
         "Aplikasi web berbasis Progressive Web App (PWA) dengan monorepo TypeScript, React 18, Hono, dan Cloudflare untuk pencatatan kehadiran serta pelaporan kegiatan lapangan pegawai PJLP.",
@@ -283,6 +289,8 @@
   const modalBackdrop = document.getElementById("projectModal");
   const modalTitle = document.getElementById("modalTitle");
   const modalMeta = document.getElementById("modalMeta");
+  const modalMedia = document.getElementById("modalMedia");
+  const modalPreviewImg = document.getElementById("modalPreviewImg");
   const modalSummary = document.getElementById("modalSummary");
   const modalRole = document.getElementById("modalRole");
   const modalFeatures = document.getElementById("modalFeatures");
@@ -617,9 +625,24 @@
         ? "UTAMA / " + project.categoryLabel
         : project.categoryLabel;
 
+      const thumbHtml = project.image
+        ? '<button type="button" class="project-thumb-btn" data-open-modal="' +
+          escapeHtml(project.id) +
+          '" aria-label="Lihat detail ' +
+          escapeHtml(project.title) +
+          '">' +
+          '<img class="project-thumb-img" src="' +
+          escapeHtml(project.image) +
+          '" alt="' +
+          escapeHtml(project.imageAlt || project.title) +
+          '" loading="lazy">' +
+          "</button>"
+        : "";
+
       card.innerHTML =
         hudCorners +
         '<div class="project-top">' +
+        thumbHtml +
         '<div class="project-meta-row">' +
         '<span class="project-category">' + escapeHtml(categoryDisplay) + "</span>" +
         '<span class="project-year">' + escapeHtml(project.year) + "</span>" +
@@ -702,6 +725,19 @@
     lastFocusedTrigger = triggerEl || document.activeElement;
     modalMeta.textContent = project.categoryLabel + " // " + project.year;
     modalTitle.textContent = project.title;
+
+    if (modalMedia && modalPreviewImg) {
+      if (project.image) {
+        modalPreviewImg.src = project.image;
+        modalPreviewImg.alt = project.imageAlt || project.title;
+        modalMedia.hidden = false;
+      } else {
+        modalPreviewImg.src = "";
+        modalPreviewImg.alt = "";
+        modalMedia.hidden = true;
+      }
+    }
+
     modalSummary.textContent = project.summary;
     modalRole.textContent = project.role;
 
