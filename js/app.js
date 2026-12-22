@@ -487,80 +487,55 @@
     projectStatus.textContent = "STATUS // Menampilkan " + list.length + " dari " + PROJECTS.length + " proyek.";
 
     list.forEach(function (project, idx) {
-      const isFeatured = project.featured && activeFilter === "semua" && searchQuery.trim() === "";
       const card = document.createElement("article");
       card.className =
         "project-card interactive-surface card-enter" +
-        (isFeatured ? " is-featured hud-frame" : "");
+        (project.featured ? " is-featured hud-frame" : "");
       card.style.setProperty("--stagger-index", String(idx));
 
-      const cardTags = project.tags.length > 6 ? project.tags.slice(0, 6) : project.tags;
+      const maxCardTags = 4;
+      const cardTags = project.tags.length > maxCardTags ? project.tags.slice(0, maxCardTags) : project.tags;
       const tagsHtml = cardTags
         .map(function (t) {
           return "<li>" + escapeHtml(t) + "</li>";
         })
         .join("") +
-        (project.tags.length > 6
-          ? "<li>+" + (project.tags.length - 6) + " lainnya</li>"
+        (project.tags.length > maxCardTags
+          ? "<li>+" + (project.tags.length - maxCardTags) + " lainnya</li>"
           : "");
 
       const repoHtml = project.repoUrl
         ? '<a class="project-link-btn" href="' +
           escapeHtml(project.repoUrl) +
           '" target="_blank" rel="noopener noreferrer">Kode GitHub</a>'
-        : '<span class="repo-note">' + escapeHtml(project.repoNote) + "</span>";
+        : '<span class="repo-note">Internal instansi</span>';
 
-      if (isFeatured) {
-        const highlightSource =
-          Array.isArray(project.cardHighlights) && project.cardHighlights.length > 0
-            ? project.cardHighlights
-            : project.features.slice(0, 3);
-        const highlightsHtml = highlightSource
-          .map(function (item) {
-            return "<li>" + escapeHtml(item) + "</li>";
-          })
-          .join("");
+      const hudCorners = project.featured
+        ? '<span class="hud-corner hud-tl" aria-hidden="true"></span>' +
+          '<span class="hud-corner hud-br" aria-hidden="true"></span>'
+        : "";
 
-        card.innerHTML =
-          '<span class="hud-corner hud-tl" aria-hidden="true"></span>' +
-          '<span class="hud-corner hud-tr" aria-hidden="true"></span>' +
-          '<span class="hud-corner hud-bl" aria-hidden="true"></span>' +
-          '<span class="hud-corner hud-br" aria-hidden="true"></span>' +
-          '<div class="featured-main">' +
-          '<div class="project-meta-row">' +
-          '<span class="project-category">UTAMA // ' + escapeHtml(project.categoryLabel) + "</span>" +
-          '<span class="project-year">' + escapeHtml(project.year) + "</span>" +
-          "</div>" +
-          '<h3 class="project-title">' + escapeHtml(project.title) + "</h3>" +
-          '<p class="project-desc">' + escapeHtml(project.summary) + "</p>" +
-          '<p class="project-role-note">' + escapeHtml(project.role) + "</p>" +
-          "</div>" +
-          '<div class="featured-side">' +
-          '<ul class="featured-highlights">' + highlightsHtml + "</ul>" +
-          '<ul class="tag-list" aria-label="Teknologi proyek" style="margin-top: 1rem;">' + tagsHtml + "</ul>" +
-          '<div class="project-actions" style="margin-top: 0.75rem;">' +
-          '<button type="button" class="project-link-btn" data-open-modal="' + escapeHtml(project.id) + '">Lihat Detail</button>' +
-          repoHtml +
-          "</div>" +
-          "</div>";
-      } else {
-        card.innerHTML =
-          '<div class="project-top">' +
-          '<div class="project-meta-row">' +
-          '<span class="project-category">' + escapeHtml(project.categoryLabel) + "</span>" +
-          '<span class="project-year">' + escapeHtml(project.year) + "</span>" +
-          "</div>" +
-          '<h3 class="project-title">' + escapeHtml(project.title) + "</h3>" +
-          '<p class="project-desc">' + escapeHtml(project.summary) + "</p>" +
-          "</div>" +
-          '<div class="project-bottom">' +
-          '<ul class="tag-list" aria-label="Teknologi proyek">' + tagsHtml + "</ul>" +
-          '<div class="project-actions">' +
-          '<button type="button" class="project-link-btn" data-open-modal="' + escapeHtml(project.id) + '">Lihat Detail</button>' +
-          repoHtml +
-          "</div>" +
-          "</div>";
-      }
+      const categoryDisplay = project.featured
+        ? "UTAMA / " + project.categoryLabel
+        : project.categoryLabel;
+
+      card.innerHTML =
+        hudCorners +
+        '<div class="project-top">' +
+        '<div class="project-meta-row">' +
+        '<span class="project-category">' + escapeHtml(categoryDisplay) + "</span>" +
+        '<span class="project-year">' + escapeHtml(project.year) + "</span>" +
+        "</div>" +
+        '<h3 class="project-title">' + escapeHtml(project.title) + "</h3>" +
+        '<p class="project-desc">' + escapeHtml(project.summary) + "</p>" +
+        "</div>" +
+        '<div class="project-bottom">' +
+        '<ul class="tag-list" aria-label="Teknologi proyek">' + tagsHtml + "</ul>" +
+        '<div class="project-actions">' +
+        '<button type="button" class="project-link-btn" data-open-modal="' + escapeHtml(project.id) + '">Lihat Detail</button>' +
+        repoHtml +
+        "</div>" +
+        "</div>";
 
       attachInteractiveSurface(card);
       projectsContainer.appendChild(card);
