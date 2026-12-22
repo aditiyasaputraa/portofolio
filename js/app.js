@@ -157,13 +157,58 @@
       featured: false,
       role: "Dikembangkan bersama rekan tim magang untuk kebutuhan operasional Sudinakertransgi Kota Administrasi Jakarta Utara.",
       summary:
-        "Aplikasi web berbasis Progressive Web App (PWA) untuk pencatatan kehadiran dan pelaporan kegiatan lapangan pegawai PJLP Suku Dinas Tenaga Kerja, Transmigrasi, dan Energi Kota Administrasi Jakarta Utara.",
+        "Aplikasi web berbasis Progressive Web App (PWA) dengan monorepo TypeScript, React 18, Hono, dan Cloudflare untuk pencatatan kehadiran serta pelaporan kegiatan lapangan pegawai PJLP.",
       features: [
-        "Berbasis Progressive Web App (PWA) agar nyaman diakses langsung melalui perangkat seluler di lapangan.",
-        "Pencatatan absensi harian pegawai PJLP yang terhubung ke sistem pelaporan.",
-        "Formulir pelaporan aktivitas lapangan untuk mempermudah rekapitulasi kinerja."
+        "Arsitektur Monorepo (npm Workspaces: apps/web, apps/api, packages/shared) berbasis TypeScript 5.6 secara menyeluruh.",
+        "PWA (manifest dan custom Service Worker) dengan Geolocation API + deteksi mock location, kamera browser (getUserMedia), stempel watermark geotag via HTML5 Canvas (alamat, koordinat, waktu WIB, nama petugas), Vibration API, reverse geocoding OpenStreetMap Nominatim, serta ekspor Excel/CSV dan cetak PDF.",
+        "Backend edge API menggunakan Hono v4 dengan autentikasi JWT (jose), hashing bcryptjs, custom rate limiter, audit log, dan pengiriman Email OTP lupa password melalui Brevo API / SMTP (cloudflare:sockets).",
+        "Infrastruktur serverless Cloudflare: Cloudflare Pages (+ Pages Functions proxy /api/*), Cloudflare Workers, dan database Cloudflare D1 (SQLite) dengan penyimpanan BLOB media_files serta opsi fallback Cloudflare R2."
       ],
-      tags: ["PWA", "PHP", "Laravel", "MySQL", "JavaScript", "HTML/CSS"],
+      architecture: [
+        {
+          layer: "Arsitektur & Bahasa Pemrograman",
+          items: [
+            "Monorepo (npm Workspaces) terbagi menjadi apps/web, apps/api, dan packages/shared.",
+            "TypeScript 5.6 menyeluruh untuk keamanan tipe data frontend, backend, dan shared package."
+          ]
+        },
+        {
+          layer: "Frontend (apps/web)",
+          items: [
+            "React 18, Vite 6, React Router DOM v7, Tailwind CSS 3 (clsx, tailwind-merge), dan Lucide React.",
+            "PWA dengan manifest.webmanifest dan custom Service Worker (sw.js).",
+            "Web APIs: Geolocation (+ deteksi mock location), MediaDevices (getUserMedia), HTML5 Canvas (watermark geotag foto), dan Vibration API.",
+            "OpenStreetMap Nominatim API (reverse geocoding) serta ekspor Excel/CSV dan cetak PDF (excel.ts, print.ts)."
+          ]
+        },
+        {
+          layer: "Backend (apps/api)",
+          items: [
+            "Hono v4 sebagai edge/serverless web framework yang ringan dan cepat.",
+            "Autentikasi & keamanan: jose (JWT), bcryptjs, custom rate limiter, dan audit log API.",
+            "Email OTP lupa password melalui Brevo API / SMTP langsung via cloudflare:sockets (mailer.ts)."
+          ]
+        },
+        {
+          layer: "Database, Storage & Cloud (Cloudflare)",
+          items: [
+            "Cloudflare Pages dan Pages Functions (proxy /api/*) untuk hosting frontend SPA.",
+            "Cloudflare Workers (absensi-pjlp-api) untuk runtime serverless backend.",
+            "Cloudflare D1 (SQLite serverless, absensi-pjlp-db) termasuk tabel media_files (BLOB) + fallback Cloudflare R2 (r2.ts) dan Wrangler CLI."
+          ]
+        }
+      ],
+      tags: [
+        "TypeScript",
+        "React 18",
+        "Hono",
+        "Cloudflare Workers",
+        "Cloudflare D1",
+        "PWA",
+        "Tailwind CSS",
+        "Vite",
+        "Cloudflare Pages"
+      ],
       repoUrl: "",
       repoNote: "Aplikasi internal instansi (kode sumber tidak publik)"
     },
