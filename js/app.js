@@ -13,7 +13,12 @@
       featured: true,
       role: "Merancang desain antarmuka (UI) dari awal dan mengembangkan aplikasi secara mandiri saat magang di Divisi Energi Sudinakertransgi Kota Adm. Jakarta Utara.",
       summary:
-        "Dashboard web terpadu (Single Pane of Glass) berbasis React 19, FastAPI, dan Supabase untuk memantau kinerja seluruh Pembangkit Listrik Tenaga Surya (PLTS) yang terpasang di gedung sekolah, kantor pemerintahan, fasilitas kesehatan, dan fasilitas publik di Provinsi DKI Jakarta.",
+        "Dashboard web terpadu (Single Pane of Glass) untuk memantau kinerja seluruh PLTS pada gedung sekolah, kantor pemerintahan, fasilitas kesehatan, dan fasilitas publik di Provinsi DKI Jakarta.",
+      cardHighlights: [
+        "Peta GIS interaktif (MapLibre GL JS), grafik SVG kustom, dan ekspor Excel/CSV.",
+        "Scraper multi-vendor paralel Python FastAPI dengan penarikan otomatis tiap 15 menit.",
+        "Database Supabase PostgreSQL (RLS) dengan autentikasi JWT berbasis peran (RBAC)."
+      ],
       features: [
         "Dashboard SPA interaktif dengan peta GIS MapLibre GL JS (mode jalan OpenFreeMap dan citra satelit Esri ArcGIS), grafik SVG kustom (daya harian, energi bulanan, perbandingan lintas tahun, revenue, dan emisi karbon), serta ekspor Excel/CSV via SheetJS.",
         "Backend Python 3.12 dan FastAPI dengan scraper multi-vendor paralel (ThreadPoolExecutor), enkripsi autentikasi vendor (AES-128-ECB, MD5 Signature, SHA-256 PKCE OAuth2, HMAC-SHA1), dan unit testing otomatis (unittest & node --test).",
@@ -489,11 +494,15 @@
         (isFeatured ? " is-featured hud-frame" : "");
       card.style.setProperty("--stagger-index", String(idx));
 
-      const tagsHtml = project.tags
+      const cardTags = project.tags.length > 6 ? project.tags.slice(0, 6) : project.tags;
+      const tagsHtml = cardTags
         .map(function (t) {
           return "<li>" + escapeHtml(t) + "</li>";
         })
-        .join("");
+        .join("") +
+        (project.tags.length > 6
+          ? "<li>+" + (project.tags.length - 6) + " lainnya</li>"
+          : "");
 
       const repoHtml = project.repoUrl
         ? '<a class="project-link-btn" href="' +
@@ -502,7 +511,11 @@
         : '<span class="repo-note">' + escapeHtml(project.repoNote) + "</span>";
 
       if (isFeatured) {
-        const highlightsHtml = project.features
+        const highlightSource =
+          Array.isArray(project.cardHighlights) && project.cardHighlights.length > 0
+            ? project.cardHighlights
+            : project.features.slice(0, 3);
+        const highlightsHtml = highlightSource
           .map(function (item) {
             return "<li>" + escapeHtml(item) + "</li>";
           })
