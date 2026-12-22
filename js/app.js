@@ -87,11 +87,64 @@
       summary:
         "Aplikasi web terpusat dan real-time untuk memantau, mencatat, memverifikasi, dan mengaudit penggunaan energi pada bangunan gedung milik Pemerintah Provinsi DKI Jakarta.",
       features: [
-        "Pencatatan dan pemantauan penggunaan energi bangunan gedung Pemprov DKI Jakarta secara terpusat.",
-        "Alur verifikasi dan audit data energi untuk membantu ketepatan pelaporan instansi.",
-        "Struktur basis data terintegrasi untuk penyimpanan histori konsumsi energi."
+        "SPA murni berbasis HTML5, CSS3, dan Vanilla JavaScript (ES6+) dengan grafik Native SVG dan HTML5 Canvas (IKE, konsumsi energi, serta 8 grafik Kualitas Daya yang dapat diekspor menjadi PNG 2x scale).",
+        "Impor dan ekspor data Excel/CSV (Power Quality Analyzer) lewat SheetJS, generator Laporan Walkthrough Energy Audit (.doc dan Print-to-PDF), serta sinkronisasi antar-tab melalui BroadcastChannel API.",
+        "Backend REST API Python 3 dan FastAPI dengan validasi Pydantic, optimasi gambar Pillow (foto gedung dan bukti tagihan PLN), serta keamanan PBKDF2-HMAC-SHA256 (310.000 iterasi), HMAC-SHA256 Bearer Token, dan RBAC 3 peran (super, editor, viewer).",
+        "Basis data TiDB Cloud (MySQL-compatible, 16 tabel relasional termasuk penyimpanan berkas MEDIUMBLOB) dengan deployment serverless di Vercel."
       ],
-      tags: ["PHP", "Laravel", "MySQL", "JavaScript", "HTML/CSS"],
+      architecture: [
+        {
+          layer: "Backend (Server & REST API)",
+          items: [
+            "Python 3, FastAPI (0.115.8) dengan Swagger/OpenAPI, dan Uvicorn (0.34.0).",
+            "Pydantic + email-validator (2.2.0) untuk validasi skema request/response.",
+            "PyMySQL (1.1.1) dengan connection pooling dan SSL/TLS.",
+            "Pillow (>=10.0.0) untuk optimasi gambar, python-multipart (0.0.20), dan python-dotenv (1.0.1)."
+          ]
+        },
+        {
+          layer: "Keamanan & Autentikasi",
+          items: [
+            "PBKDF2-HMAC-SHA256 (hashlib & secrets, 310.000 iterasi + salt acak).",
+            "HMAC-SHA256 Bearer Token untuk otorisasi sesi API.",
+            "RBAC 3 peran (super, editor, viewer), parameterized SQL queries (anti-SQL Injection), dan sanitasi HTML esc() (anti-XSS)."
+          ]
+        },
+        {
+          layer: "Frontend (Antarmuka Web)",
+          items: [
+            "SPA murni HTML5, CSS3, dan Vanilla JavaScript (ES6+).",
+            "Native SVG & HTML5 Canvas API (IKE, konsumsi energi, 8 grafik Kualitas Daya, ekspor PNG 2x scale).",
+            "SheetJS / xlsx (0.18.5) untuk baca/ekspor .xlsx, .xls, .csv dan Power Quality Analyzer.",
+            "Generator Laporan Walkthrough Energy Audit (.doc & Print-to-PDF), localStorage, dan BroadcastChannel API."
+          ]
+        },
+        {
+          layer: "Basis Data & Penyimpanan",
+          items: [
+            "TiDB Cloud (MySQL-compatible RDBMS) dengan 16 tabel relasional (gedung, konsumsi listrik/air/EBT, inventaris AC/lampu, approval, Kualitas Daya).",
+            "Penyimpanan berkas biner MEDIUMBLOB pada tabel stored_files.",
+            "MySQL Lokal (Laragon) untuk lingkungan pengembangan lokal."
+          ]
+        },
+        {
+          layer: "Deployment & Version Control",
+          items: [
+            "Vercel untuk hosting serverless backend FastAPI dan distribusi file statis frontend dengan auto-deploy.",
+            "Git dan GitHub untuk manajemen kode sumber dan sinkronisasi repositori."
+          ]
+        }
+      ],
+      tags: [
+        "Python",
+        "FastAPI",
+        "TiDB Cloud",
+        "JavaScript",
+        "HTML/CSS",
+        "MySQL",
+        "SheetJS",
+        "Vercel"
+      ],
       repoUrl: "",
       repoNote: "Aplikasi internal instansi (kode sumber tidak publik)"
     },
