@@ -673,7 +673,6 @@
         '<a href="mailto:' + escapeHtml(cfg.email.trim()) + '">' + escapeHtml(cfg.email.trim()) + "</a>";
       contactLinksList.appendChild(li);
       addedCustomContact = true;
-      submitMessageBtn.textContent = "Buka Email dan Salin Pesan";
     }
 
     if (cfg.linkedin && cfg.linkedin.trim()) {
@@ -694,6 +693,7 @@
         '<a href="https://wa.me/' + escapeHtml(digits) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(cfg.whatsapp.trim()) + "</a>";
       contactLinksList.appendChild(li);
       addedCustomContact = true;
+      submitMessageBtn.textContent = "Kirim via WhatsApp";
     }
 
     if (addedCustomContact && contactConfigNote) {
@@ -762,6 +762,31 @@
       "Kontak: " + contactVal + "\n\n" +
       messageVal;
 
+    const waDigits = (cfg.whatsapp || "").replace(/[^\d]/g, "");
+
+    if (waDigits) {
+      const waUrl = "https://wa.me/" + waDigits + "?text=" + encodeURIComponent(formattedMessage);
+      // Open synchronously inside submit event so browser does not block popup
+      const openedWin = window.open(waUrl, "_blank", "noopener,noreferrer");
+
+      // Also copy to clipboard silently as a convenient backup when supported
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(formattedMessage).catch(function () {});
+      }
+
+      formStatus.className = "form-status is-success";
+      formStatus.innerHTML =
+        (openedWin
+          ? "Chat WhatsApp sedang dibuka dengan draf pesan Anda. "
+          : "Pesan siap dikirim ke WhatsApp. ") +
+        '<a href="' +
+        escapeHtml(waUrl) +
+        '" target="_blank" rel="noopener noreferrer">Klik di sini jika WhatsApp belum terbuka otomatis</a>.';
+      formStatus.hidden = false;
+      return;
+    }
+
+    // Fallback if WhatsApp is not configured
     submitMessageBtn.disabled = true;
     const originalBtnText = submitMessageBtn.textContent;
     submitMessageBtn.textContent = "Menyiapkan pesan...";
@@ -769,21 +794,13 @@
     formStatus.textContent = "Sedang menyiapkan draf pesan Anda...";
     formStatus.hidden = false;
 
-    const finishSuccess = function (copied) {
+    const finishFallback = function (copied) {
       submitMessageBtn.disabled = false;
       submitMessageBtn.textContent = originalBtnText;
-      formStatus.className = "form-status is-success";
-
-      if (cfg.email && cfg.email.trim()) {
-        const subject = encodeURIComponent("Kontak Portofolio dari " + nameVal);
-        const body = encodeURIComponent(formattedMessage);
-        window.location.href = "mailto:" + cfg.email.trim() + "?subject=" + subject + "&body=" + body;
-        formStatus.textContent = copied
-          ? "Pesan berhasil disalin ke clipboard dan aplikasi email Anda sedang dibuka."
-          : "Aplikasi email Anda sedang dibuka dengan draf pesan tersebut.";
-      } else if (copied) {
+      if (copied) {
+        formStatus.className = "form-status is-success";
         formStatus.textContent =
-          "Draf pesan berhasil disalin ke clipboard. Anda dapat langsung menempelkannya saat menghubungi Aditiya melalui GitHub atau email.";
+          "Draf pesan berhasil disalin ke clipboard. Anda dapat menempelkannya saat menghubungi Aditiya.";
       } else {
         formStatus.className = "form-status is-error";
         formStatus.textContent =
@@ -795,13 +812,13 @@
       navigator.clipboard
         .writeText(formattedMessage)
         .then(function () {
-          finishSuccess(true);
+          finishFallback(true);
         })
         .catch(function () {
-          finishSuccess(false);
+          finishFallback(false);
         });
     } else {
-      finishSuccess(false);
+      finishFallback(false);
     }
   });
 
