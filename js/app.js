@@ -13,13 +13,61 @@
       featured: true,
       role: "Merancang desain antarmuka (UI) dari awal dan mengembangkan aplikasi secara mandiri saat magang di Divisi Energi Sudinakertransgi Kota Adm. Jakarta Utara.",
       summary:
-        "Dashboard web terpadu (Single Pane of Glass) untuk memantau kinerja seluruh Pembangkit Listrik Tenaga Surya (PLTS) yang terpasang di gedung sekolah, kantor pemerintahan, fasilitas kesehatan, dan fasilitas publik di Provinsi DKI Jakarta.",
+        "Dashboard web terpadu (Single Pane of Glass) berbasis React 19, FastAPI, dan Supabase untuk memantau kinerja seluruh Pembangkit Listrik Tenaga Surya (PLTS) yang terpasang di gedung sekolah, kantor pemerintahan, fasilitas kesehatan, dan fasilitas publik di Provinsi DKI Jakarta.",
       features: [
-        "Tampilan monitoring terpadu lintas lokasi fasilitas publik DKI Jakarta dalam satu dashboard.",
-        "Desain antarmuka (UI) dirancang dari awal agar data pemantauan PLTS mudah dibaca petugas operasional.",
-        "Pengembangan fitur pemantauan performa PLTS untuk kebutuhan evaluasi Divisi Energi."
+        "Dashboard SPA interaktif dengan peta GIS MapLibre GL JS (mode jalan OpenFreeMap dan citra satelit Esri ArcGIS), grafik SVG kustom (daya harian, energi bulanan, perbandingan lintas tahun, revenue, dan emisi karbon), serta ekspor Excel/CSV via SheetJS.",
+        "Backend Python 3.12 dan FastAPI dengan scraper multi-vendor paralel (ThreadPoolExecutor), enkripsi autentikasi vendor (AES-128-ECB, MD5 Signature, SHA-256 PKCE OAuth2, HMAC-SHA1), dan unit testing otomatis (unittest & node --test).",
+        "Database Supabase Cloud (PostgreSQL) dengan PostgREST, Row-Level Security (RLS), dan autentikasi JWT berbasis peran (RBAC: Super Admin Provinsi, 6 Admin Suku Dinas Wilayah, dan Viewer).",
+        "Otomasi penarikan data serverless setiap 15 menit (05:30 - 18:30 WIB) melalui GitHub Actions Cron Job serta auto-deployment frontend di Vercel."
       ],
-      tags: ["PHP", "Laravel", "MySQL", "JavaScript", "HTML/CSS", "UI Design"],
+      architecture: [
+        {
+          layer: "Frontend (Antarmuka Website)",
+          items: [
+            "React 19 (v19.2.7), Vite 8 (v8.1.0), dan Node.js 22.",
+            "Tailwind CSS 4 (v4.3.1) dan CSS kustom responsif Desktop & Mobile.",
+            "MapLibre GL JS (v5.24.0) dengan OpenFreeMap Vector Tiles dan Esri ArcGIS World Imagery.",
+            "SheetJS (xlsx) untuk ekspor Excel/CSV serta SVG Charts kustom."
+          ]
+        },
+        {
+          layer: "Backend & Multi-Vendor Scraper",
+          items: [
+            "Python 3.12, FastAPI (v0.128.2), dan Uvicorn (v0.48.0).",
+            "Requests (v2.32.5) + ThreadPoolExecutor untuk penarikan data paralel.",
+            "PyCryptodome (v3.23.0) & hashlib (AES-128-ECB, MD5, SHA-256 PKCE OAuth2, HMAC-SHA1).",
+            "OpenPyXL (v3.1.5), python-dotenv, unittest, dan node --test."
+          ]
+        },
+        {
+          layer: "Database & Autentikasi",
+          items: [
+            "Supabase Cloud (PostgreSQL) + SDK supabase v2.31.0 (snapshot JSONB, rekap harian/per jam, tarif).",
+            "Supabase PostgREST API dan Row-Level Security (RLS).",
+            "Supabase Auth (JWT) dengan RBAC (Super Admin Provinsi, 6 Admin Suku Dinas, Viewer)."
+          ]
+        },
+        {
+          layer: "Cloud Hosting & Otomasi",
+          items: [
+            "GitHub Actions (scraper.yml) Cron Job tiap 15 menit (05:30 - 18:30 WIB).",
+            "Vercel (vercel.json) untuk hosting & auto-deployment frontend.",
+            "Git, GitHub, dan penyimpanan kredensial aman di GitHub Secrets."
+          ]
+        }
+      ],
+      tags: [
+        "React 19",
+        "Vite",
+        "Tailwind CSS",
+        "MapLibre GL JS",
+        "Python",
+        "FastAPI",
+        "Supabase (PostgreSQL)",
+        "GitHub Actions",
+        "Vercel",
+        "UI Design"
+      ],
       repoUrl: "",
       repoNote: "Aplikasi internal instansi (kode sumber tidak publik)"
     },
@@ -135,6 +183,8 @@
   const modalSummary = document.getElementById("modalSummary");
   const modalRole = document.getElementById("modalRole");
   const modalFeatures = document.getElementById("modalFeatures");
+  const modalArchSection = document.getElementById("modalArchSection");
+  const modalArchGrid = document.getElementById("modalArchGrid");
   const modalTags = document.getElementById("modalTags");
   const modalFooter = document.getElementById("modalFooter");
   const modalCloseBtn = document.getElementById("modalCloseBtn");
@@ -574,6 +624,30 @@
         return "<li>" + escapeHtml(f) + "</li>";
       })
       .join("");
+
+    if (modalArchSection && modalArchGrid) {
+      if (Array.isArray(project.architecture) && project.architecture.length > 0) {
+        modalArchGrid.innerHTML = project.architecture
+          .map(function (group) {
+            const itemsHtml = group.items
+              .map(function (item) {
+                return "<li>" + escapeHtml(item) + "</li>";
+              })
+              .join("");
+            return (
+              '<div class="modal-arch-card">' +
+              "<h4>" + escapeHtml(group.layer) + "</h4>" +
+              "<ul>" + itemsHtml + "</ul>" +
+              "</div>"
+            );
+          })
+          .join("");
+        modalArchSection.hidden = false;
+      } else {
+        modalArchGrid.innerHTML = "";
+        modalArchSection.hidden = true;
+      }
+    }
 
     modalTags.innerHTML = project.tags
       .map(function (t) {

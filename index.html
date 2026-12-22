@@ -88,7 +88,7 @@
           <h1 class="hero-title" id="heading-tentang">Aditiya Saputra</h1>
           <p class="hero-subtitle">Web Developer</p>
           <p class="hero-lead">
-            Mahasiswa semester akhir S1 Teknologi Informasi di Universitas Bina Sarana Informatika. Berfokus pada perancangan antarmuka dan pengembangan aplikasi web menggunakan PHP, Laravel, MySQL, JavaScript, HTML, dan CSS untuk kebutuhan operasional.
+            Mahasiswa semester akhir S1 Teknologi Informasi di Universitas Bina Sarana Informatika. Berfokus pada perancangan antarmuka dan pengembangan aplikasi web menggunakan PHP, Laravel, React, Python, FastAPI, MySQL, dan PostgreSQL untuk kebutuhan operasional.
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#karya" data-magnetic>Lihat Proyek</a>
@@ -291,7 +291,10 @@
             <ul class="skill-items">
               <li><button type="button" class="skill-chip-btn" data-skill-filter="PHP">PHP</button></li>
               <li><button type="button" class="skill-chip-btn" data-skill-filter="Laravel">Laravel</button></li>
+              <li><button type="button" class="skill-chip-btn" data-skill-filter="Python">Python</button></li>
+              <li><button type="button" class="skill-chip-btn" data-skill-filter="FastAPI">FastAPI</button></li>
               <li><button type="button" class="skill-chip-btn" data-skill-filter="MySQL">MySQL</button></li>
+              <li><button type="button" class="skill-chip-btn" data-skill-filter="Supabase">Supabase (PostgreSQL)</button></li>
               <li><span class="skill-chip-static">Perancangan Basis Data</span></li>
             </ul>
           </div>
@@ -299,19 +302,24 @@
           <div class="skill-row">
             <h3 class="skill-category">Frontend dan Antarmuka</h3>
             <ul class="skill-items">
+              <li><button type="button" class="skill-chip-btn" data-skill-filter="React 19">React 19</button></li>
               <li><button type="button" class="skill-chip-btn" data-skill-filter="JavaScript">JavaScript</button></li>
               <li><button type="button" class="skill-chip-btn" data-skill-filter="HTML/CSS">HTML5 dan CSS3</button></li>
-              <li><button type="button" class="skill-chip-btn" data-skill-filter="Bootstrap">Bootstrap</button></li>
               <li><button type="button" class="skill-chip-btn" data-skill-filter="Tailwind CSS">Tailwind CSS</button></li>
+              <li><button type="button" class="skill-chip-btn" data-skill-filter="Bootstrap">Bootstrap</button></li>
+              <li><button type="button" class="skill-chip-btn" data-skill-filter="MapLibre">MapLibre GL JS</button></li>
               <li><button type="button" class="skill-chip-btn" data-skill-filter="PWA">Progressive Web App (PWA)</button></li>
               <li><button type="button" class="skill-chip-btn" data-skill-filter="UI Design">Desain Antarmuka (UI)</button></li>
             </ul>
           </div>
 
           <div class="skill-row">
-            <h3 class="skill-category">Bahasa Lain dan Tools</h3>
+            <h3 class="skill-category">Cloud, Otomasi, dan Tools</h3>
             <ul class="skill-items">
-              <li><span class="skill-chip-static">Python</span></li>
+              <li><button type="button" class="skill-chip-btn" data-skill-filter="Vite">Vite</button></li>
+              <li><button type="button" class="skill-chip-btn" data-skill-filter="GitHub Actions">GitHub Actions</button></li>
+              <li><button type="button" class="skill-chip-btn" data-skill-filter="Vercel">Vercel</button></li>
+              <li><span class="skill-chip-static">Node.js</span></li>
               <li><span class="skill-chip-static">C++</span></li>
               <li><span class="skill-chip-static">Git</span></li>
               <li><span class="skill-chip-static">GitHub</span></li>
@@ -473,6 +481,11 @@
         <div class="modal-section">
           <h3>FITUR DAN KEMAMPUAN UTAMA</h3>
           <ul class="modal-list" id="modalFeatures"></ul>
+        </div>
+
+        <div class="modal-section" id="modalArchSection" hidden>
+          <h3>ARSITEKTUR TEKNIS</h3>
+          <div class="modal-arch-grid" id="modalArchGrid"></div>
         </div>
 
         <div class="modal-section">
